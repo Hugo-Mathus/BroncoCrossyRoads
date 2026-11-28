@@ -9,6 +9,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 #include "raylib.h"
 #include "player.h"
+#include "car.h"
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
@@ -22,13 +23,14 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 	//0.1 - tree
 	//0.2 - coin
+	//0.3 - lilypad
 
 double map[6][10] = {
 		{2,2,2,2,2,2,2,2,2,2},
 		{0,0,0,0,0,0,0,0,0,0},
-		{2,2,2,2,2,2,2,2,2,2},
-		{0,0,0.1,0,0,0,0,0,0,0.1},
-		{1,1,1,1,1,1,1,1,1,1},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{1,1,1,1,1,1.2,1.2,1.2,1.2,1.2},
 		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
 	};
 
@@ -48,8 +50,20 @@ bool isTree(int x, int y){
 	}
 
 	return true;
-	
 }
+
+//TODO: Is player in water
+
+void checkForWater(Player *p) {
+    int x = getX(p) / 100;
+    int y = getY(p) / 100;
+
+	if(fmod(map[y][x]*10,10) != 3 && map[y][x] == 2){
+			return true;
+	}
+	return false;
+}
+
 
 void checkCoins(Player *p) {
     int x = getX(p) / 100;
@@ -74,7 +88,7 @@ int main ()
 	SearchAndSetResourceDir("resources");
 
 	// Load a texture from the resources directory
-	Image treeImage = LoadImage("Tree2.png");
+	Image treeImage = LoadImage("Anim_AppleTree.png");
 	ImageResize(&treeImage, 100, 100);
 	Texture tree = LoadTextureFromImage(treeImage);
 	UnloadImage(treeImage);
@@ -104,6 +118,16 @@ int main ()
 	Texture water = LoadTextureFromImage(waterImage);
 	UnloadImage(waterImage);
 
+	Image carImage = LoadImage("Cow.PNG");
+	ImageResize(&carImage, 180, 90);
+	Texture carTexture = LoadTextureFromImage(carImage);
+	UnloadImage(carImage);
+
+	Image lilyPadImage = LoadImage("Lilypad.PNG");
+	ImageResize(&lilyPadImage, 100, 100);
+	Texture lily = LoadTextureFromImage(lilyPadImage);
+	UnloadImage(lilyPadImage);
+
 
 	int height = 6;
 	int width = 10;
@@ -114,6 +138,11 @@ int main ()
 	int x = 0;
 	int y = 0;
 
+	Car car;
+
+	createCar(&car, 1000, 400, 180, 90, 200.0f, -1);
+
+
 	// game loop
 	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
@@ -122,6 +151,10 @@ int main ()
 
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
+
+
+		
+
 
 		for(int i = 0; i < width; i++) {
 			for(int j = 0; j < height; j++) {
@@ -148,11 +181,16 @@ int main ()
 				} else if(fmod(map[j][i]*10,10) == 2) {
 					DrawTexture(coin, (i*100), (j*100), WHITE);
 					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
+				}else if(fmod(map[j][i]*10,10) == 3) {
+					DrawTexture(lily, (i*100), (j*100), WHITE);
 				}
 
 			}
 
 		}
+
+		updateCar(&car, 1000);
+		drawCar(&car, carTexture);
 
 
 		// movePlayer(&player);

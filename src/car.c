@@ -29,7 +29,8 @@ void updateCar(Car *car, int screenWidth)
         car->rectangle.x = screenWidth;
     }
 }
-void drawCar(Car *car)
+void drawCar(Car *car, Texture carImage)
 {
-    DrawRectangleRec(car->rectangle, BLUE);
+    DrawTexture(carImage, car->rectangle.x, car->rectangle.y, WHITE);
+    // DrawRectangleRec(car->rectangle, WHITE);
 }

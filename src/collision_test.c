@@ -34,7 +34,9 @@ int main(void){
 
         // Collision checks
         int hitTree = playerHitsTree(&player, &tree);
-        int hitCar = playerHitsCar(&player, &car);
+        if (playerHitsCar(&player,&car)){
+            killPlayer(&player);
+        }
 
         // Draw
         BeginDrawing();
@@ -52,9 +54,9 @@ int main(void){
             player.y = oldY;
         }
 
-        if (hitCar)
+        if (!isPlayerAlive(&player))
         {
-            DrawText("CAR COLLISION!", 20, 50, 20, RED);
+            DrawText("GAME OVER!", 300, 100, 30, RED);
         }
 
         EndDrawing();

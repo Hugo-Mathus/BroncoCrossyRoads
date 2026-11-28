@@ -15,12 +15,22 @@ int main(void){
     createPlayer(&player);
 
     //tree
-    Tree tree;
-    createTree(&tree,300,300,32,32);
+    const int treeCount = 5;
+    Tree trees[5];
+
+    createTree(&trees[0], 128, 300, 32, 32);
+    createTree(&trees[1], 256, 300, 32, 32);
+    createTree(&trees[2], 384, 300, 32, 32);
+    createTree(&trees[3], 512, 300, 32, 32);
+    createTree(&trees[4], 640, 300, 32, 32);
 
     //car
-    Car car;
-    createCar(&car, 0, 200, 80, 40, 200.0f, 1);
+    const int carCount = 3;
+    Car cars[3];
+
+    createCar(&cars[0], 0, 100, 80, 40, 200.0f, 1);
+    createCar(&cars[1], 400, 150, 80, 40, 150.0f, -1);
+    createCar(&cars[2], 200, 200, 80, 40, 250.0f, 1);
 
     SetTargetFPS(60);
 
@@ -30,11 +40,14 @@ int main(void){
         int oldX = getX(&player);
         int oldY = getY(&player);
         movePlayer(&player);
-        updateCar(&car, screenWidth);
+        for (int i = 0; i < carCount; i++)
+        {
+            updateCar(&cars[i], screenWidth);
+        }
 
         // Collision checks
-        int hitTree = playerHitsTree(&player, &tree);
-        if (playerHitsCar(&player,&car)){
+        if (playerHitsAnyCar(&player, cars, carCount))
+        {
             killPlayer(&player);
         }
 
@@ -43,13 +56,17 @@ int main(void){
 
         ClearBackground(RAYWHITE);
 
-        drawTree(&tree);
-        drawCar(&car);
+        for (int i = 0; i < treeCount; i++)
+        {
+            drawTree(&trees[i]);
+        }
+        for (int i = 0; i < carCount; i++)
+        {
+            drawCar(&cars[i]);
+        }
         drawPlayer(&player);
 
-        if (playerHitsTree(&player, &tree))
-        {
-            // Collision happened, so move player back
+        if (playerHitsAnyTree(&player, trees, treeCount)){
             player.x = oldX;
             player.y = oldY;
         }

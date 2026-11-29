@@ -15,11 +15,6 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
-#include "pages.h"
-
-
-#define ROWS 6
-#define COLS 10
 
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
@@ -32,74 +27,31 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.2 - coin
 	//0.3 - lilypad
 
-double fullMap[15][10] = {
-		{0,0,0,0,0,0,0,0,0,0},
-		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,1,0,0,0,0,0,0},
-		{1,1,1,1,1,1,1,1,1,1},
-		{2,2,2,2,2,2.3,2,2,2,2},
-		{2,2.3,2,2,2,2.3,2.3,2,2,2},
-		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
-		{2,2,2,2.3,2,2,2,2.3,2,2},
-		{0,0,0,0,0,0,0,0,0,0},
-		{2,2,2,2.3,2,2,2,2.3,2,2},
-		{0,0,0.2,0,0,0,0,0.2,0,0},
-		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
-		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
-	};
-
-
-
-
 double map[6][10] = {
+		{2,2,2,2,2,2,2,2,2,2},
 		{0,0,0,0,0,0,0,0,0,0},
-		{2,2,2,2.3,2,2,2,2.3,2,2},
-		{0,0,0.2,0,0,0,0,0.2,0,0},
-		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{1,1,1,1,1,1.2,1.2,1.2,1.2,1.2},
 		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
 	};
 
 int score = 0;
 
 
-void moveMap(void) {
-    static int nextFullRow = 14;
-
-    /* Shift rows down from bottom to top (row 5 is overwritten and discarded) */
-    for (int r = ROWS - 1; r > 0; r--) {
-        for (int c = 0; c < COLS; c++) {
-            map[r][c] = map[r - 1][c];
-        }
-    }
-
-    /* Copy the current row from fullMap into the top row of map */
-    for (int c = 0; c < COLS; c++) {
-        map[0][c] = fullMap[nextFullRow][c];
-    }
-
-    /* Move up to the next row for the following call */
-    if (nextFullRow > 0) {
-        nextFullRow--;
-    }
-}
-
-
 double getID(int x, int y) {
 	return map[y][x];
 }
 
-static int getSubType(double tile) {
-    return (int)(llround(tile * 10.0) % 10);
-}
+bool isTree(int x, int y){
+	if (x >= 0 && x <= 9 && y >= 0 && y <= 5){
+		if(fmod(map[y][x]*10,10) == 1){
+			return true;
+		}
+		return false;
+	}
 
-bool isTree(int x, int y) {
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) {
-        return true;
-    }
-    return getSubType(map[y][x]) == 1;
+	return true;
 }
 
 //TODO: Is player in water
@@ -108,15 +60,10 @@ bool checkForWater(Player *p) {
     int x = getX(p) / 100;
     int y = getY(p) / 100;
 
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) {
-        return false;
-    }
-
-    int baseType = (int)map[y][x];
-    int subType = getSubType(map[y][x]);
-
-    // Water is base type 2; lilypad is sub-type 3
-    return (baseType == 2 && subType != 3);
+	if(fmod(map[y][x]*10,10) != 3 && map[y][x] == 2){
+			return true;
+	}
+	return false;
 }
 
 
@@ -130,11 +77,6 @@ void checkCoins(Player *p) {
     }
 }
 
-typedef enum {
-    START,
-    PLAYING,
-    GAME_OVER
-} GameState;
 
 int main ()
 {
@@ -199,13 +141,15 @@ int main ()
 	int y = 0;
 
 	Car car;
-
 	createCar(&car, 1000, 400, 140, 90, 200.0f, -1);
 
-	GameState state = START;
-	bool exitGame = false;
+	Train train;
+	createTrain(&train, 1000, 100, 400, 100, 350.0f, -1);
+	Texture trainImage = {0};
+
+
 	// game loop
-	while (!exitGame)		// run the loop until the user presses ESCAPE or presses the Close button on the window
+	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
 		// drawing
 		BeginDrawing();
@@ -213,11 +157,6 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 
-		//switch between start, playing and end
-		switch(state){
-
-			case START:
-				drawStartPage();
 
 		for(int i = 0; i < width; i++) {
 			for(int j = 0; j < height; j++) {
@@ -230,64 +169,51 @@ int main ()
 				} else {
 					DrawTexture(grass, (i*100), (j*100), WHITE);
 
-						}
-
-					}
 				}
 
+			}
+		}
 
-				for(int i = 0; i < width; i++) {
-					for(int j = 0; j < height; j++) {
-						if(isTree(i, j)) {
-							DrawTexture(tree, (i*100), (j*100), WHITE);
-							// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
-						} else if(fmod(map[j][i]*10,10) == 2) {
-							DrawTexture(coin, (i*100), (j*100), WHITE);
-							// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
-						}else if(fmod(map[j][i]*10,10) == 3) {
-							DrawTexture(lily, (i*100), (j*100), WHITE);
-						}
 
-					}
-
+		for(int i = 0; i < width; i++) {
+			for(int j = 0; j < height; j++) {
+				if(isTree(i, j)) {
+					DrawTexture(tree, (i*100), (j*100), WHITE);
+					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
+				} else if(fmod(map[j][i]*10,10) == 2) {
+					DrawTexture(coin, (i*100), (j*100), WHITE);
+					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
+				}else if(fmod(map[j][i]*10,10) == 3) {
+					DrawTexture(lily, (i*100), (j*100), WHITE);
 				}
 
-				updateCar(&car, 1000);
-				drawCar(&car, carTexture);
+			}
 
+		}
 
 		updateCar(&car, 1000);
 		drawCar(&car, carTexture);
-		DrawRectangleLinesEx(car.rectangle, 2, RED);
+		DrawRectangleLinesEx(car.rectangle, 2, RED); //hitbox
 
+		updateTrain(&train, 1000);
+		drawTrain(&train, trainImage);
+		DrawRectangleLinesEx(train.rectangle, 2, RED);
+
+		
 		x = getX(&player)/100;
 		y = getY(&player)/100;
 
-				// movePlayer(&player, isTree(x, y-1), isTree(x, y+1), isTree(x-1, y), isTree(x+1, y) );
-				
-				int x = getX(&player) / 100;
-				int y = getY(&player) / 100;
+		// Player movement
+		if (isPlayerAlive(&player)){
+			movePlayer(&player, isTree(x, y-1),
+								isTree(x, y+1),
+								isTree(x-1, y),
+								isTree(x+1, y));
 
-				bool pressedUp = IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP);
-				bool alreadyAtTargetRow = (y == 3); // use `y == 2` if three tiles up from row 5
-				bool treeAhead = isTree(x, y - 1);
-
-				movePlayer(&player, treeAhead, isTree(x, y + 1), isTree(x - 1, y), isTree(x + 1, y));
-
-				// Moves once per Up/W press while already on the target row, as long as no tree is ahead
-				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
-					moveMap();
-				}
-				
-				checkCoins(&player);
-				//Draw player
-				DrawTexture(billy, getX(&player), getY(&player), WHITE);
-
-				if(checkForWater(&player)) {
-					killPlayer(&player);
-					state = GAME_OVER;
-				}
-
+			// Car or train collision
+			if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
+				killPlayer(&player);
+			}
 
 			if (isPlayerAlive(&player)){
 				checkCoins(&player);
@@ -296,23 +222,13 @@ int main ()
 
 		// Draw player
 		DrawTexture(billy, getX(&player), getY(&player), WHITE);
-		DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
+		DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
 
-        createPlayer(&player);
-        score = 0;
 
-       // TODO: Reset map and coins
-       // TODO: Reset cow
-		   // TODO: Reset other gameplay variables
+		// // draw some text using the default font
+		DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
 
-        state = PLAYING;
-        }
-      else if (isExitClicked()) {
-        exitGame = true;
-      }
-
-      break;
-	}
+		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
 		if (!isPlayerAlive(&player)){
 			DrawText("GAME OVER!", 350, 200, 40, RED);

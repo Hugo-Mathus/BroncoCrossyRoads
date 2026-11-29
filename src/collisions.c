@@ -47,6 +47,19 @@ bool playerHitsAnyCar(const Player *player, const Car cars[], int carCount)
             return true;
         }
     }
+    return false;
+}
 
+int playerHitsTrain(const Player *player, const Train *train){
+    Rectangle playerRect = getPlayerRectangle(player);
+    return CheckCollisionRecs(playerRect, train->rectangle);
+}
+
+bool playerHitsAnyTrain(const Player *player, const Train trains[], int trainCount){
+    for (int i = 0; i < trainCount; i++){
+        if (playerHitsTrain(player, &trains[i])){
+            return true;
+        }
+    }
     return false;
 }

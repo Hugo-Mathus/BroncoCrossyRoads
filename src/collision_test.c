@@ -3,6 +3,7 @@
 #include "tree.h"
 #include "car.h"
 #include "collisions.h"
+#include "train.h"
 
 int main(void){
     const int screenWidth = 800;
@@ -34,6 +35,13 @@ int main(void){
 
     SetTargetFPS(60);
 
+    //train
+    Train train;
+
+    createTrain(&train, 0, 32, 320, 64, 350.0f, 1);
+    Texture trainImage = {0};
+
+
     while (!WindowShouldClose())
     {
         // Update
@@ -51,11 +59,17 @@ int main(void){
             killPlayer(&player);
         }
 
+        updateTrain(&train, screenWidth);
+
+        if (playerHitsTrain(&player, &train)){
+            killPlayer(&player);
+        
+        }
         // Draw
         BeginDrawing();
 
         ClearBackground(RAYWHITE);
-
+        drawTrain(&train, trainImage);
         for (int i = 0; i < treeCount; i++)
         {
             drawTree(&trees[i]);

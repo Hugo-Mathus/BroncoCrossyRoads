@@ -10,6 +10,8 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "raylib.h"
 #include "player.h"
 #include "car.h"
+#include "train.h"
+#include "collisions.h"
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
@@ -42,7 +44,7 @@ double getID(int x, int y) {
 }
 
 bool isTree(int x, int y){
-	if((x >= 0 || x <= 9) && (y >= 0 || y <= 5)){
+	if (x >= 0 && x <= 9 && y >= 0 && y <= 5){
 		if(fmod(map[y][x]*10,10) == 1){
 			return true;
 		}
@@ -140,7 +142,7 @@ int main ()
 
 	Car car;
 
-	createCar(&car, 1000, 400, 180, 90, 200.0f, -1);
+	createCar(&car, 1000, 400, 140, 90, 200.0f, -1);
 
 
 	// game loop
@@ -151,9 +153,6 @@ int main ()
 
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
-
-
-		
 
 
 		for(int i = 0; i < width; i++) {
@@ -191,17 +190,31 @@ int main ()
 
 		updateCar(&car, 1000);
 		drawCar(&car, carTexture);
+		DrawRectangleLinesEx(car.rectangle, 2, RED);
 
-
-		// movePlayer(&player);
 		x = getX(&player)/100;
 		y = getY(&player)/100;
 
+		// Player movement
+		if (isPlayerAlive(&player)){
+			movePlayer(&player, isTree(x, y-1),
+								isTree(x, y+1),
+								isTree(x-1, y),
+								isTree(x+1, y));
 
-		movePlayer(&player, isTree(x, y-1), isTree(x, y+1), isTree(x-1, y), isTree(x+1, y) );
-		checkCoins(&player);
-		//Draw player
+			// Car collision
+			if (playerHitsCar(&player, &car)){
+				killPlayer(&player);
+			}
+
+			if (isPlayerAlive(&player)){
+				checkCoins(&player);
+			}
+		}
+
+		// Draw player
 		DrawTexture(billy, getX(&player), getY(&player), WHITE);
+		DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
 
 
 		// // draw some text using the default font
@@ -209,6 +222,9 @@ int main ()
 
 		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
+		if (!isPlayerAlive(&player)){
+			DrawText("GAME OVER!", 350, 200, 40, RED);
+		}
 		EndDrawing();
 	}
 

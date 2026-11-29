@@ -13,6 +13,7 @@
 void createPlayer(Player *player){
   player->x = PLAYER_SIZE* 4;
   player->y = MAP_H - PLAYER_SIZE;
+  player->alive = true;
 }
 
 int getX(const Player *player) {
@@ -91,7 +92,12 @@ static void move(Player *player, int dx, int dy){
 
 
 void movePlayer(Player *player, bool up, bool down, bool left, bool right){
+  if(!isPlayerAlive(player)){
+    return;
+  }
+
   int key = GetKeyPressed();
+  
   switch(key){
     case KEY_W:
     case KEY_UP:
@@ -122,6 +128,15 @@ void movePlayer(Player *player, bool up, bool down, bool left, bool right){
   }
 }
 
+//functions to see if the player is alive:
+void killPlayer(Player *player)
+{
+    player->alive = false;
+}
 
+bool isPlayerAlive(const Player *player)
+{
+    return player->alive;
+}
 
 //gcc src/main.c src/player.c -o game -I"$(brew --prefix raylib)/include" -L"$(brew --prefix raylib)/lib" -lraylib

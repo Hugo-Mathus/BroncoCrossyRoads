@@ -1,0 +1,18 @@
+#ifndef TRAIN_H
+#define TRAIN_H
+
+#include "raylib.h"
+
+typedef struct
+{
+    Rectangle rectangle;
+    float speed;
+    int direction;
+} Train;
+
+void createTrain(Train *train, float x, float y, float width, float height, float speed, int direction);
+
+void updateTrain(Train *train, int screenWidth);
+void drawTrain(Train *train, Texture trainImage);
+
+#endif

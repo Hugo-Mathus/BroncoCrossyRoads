@@ -41,16 +41,15 @@ static int moveInsideX(Player *player, int x){
 }
 
 static int moveInsideY(Player *player, int y){
-  if(y<PLAYER_SIZE*3){
-    return PLAYER_SIZE*3;
-  }
-  else if(y >= MAP_H - PLAYER_SIZE){
-    return MAP_H - PLAYER_SIZE;
-  }
-  else{
-    return y;
-  }
-
+    if(y < 0){
+        return 0;
+    }
+    else if(y >= MAP_H - PLAYER_SIZE){
+        return MAP_H - PLAYER_SIZE;
+    }
+    else{
+        return y;
+    }
 }
 
 static void move(Player *player, int dx, int dy){

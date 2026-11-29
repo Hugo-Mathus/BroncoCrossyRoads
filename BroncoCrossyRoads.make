@@ -120,9 +120,11 @@ OBJECTS :=
 
 GENERATED += $(OBJDIR)/car.o
 GENERATED += $(OBJDIR)/main.o
+GENERATED += $(OBJDIR)/pages.o
 GENERATED += $(OBJDIR)/player.o
 OBJECTS += $(OBJDIR)/car.o
 OBJECTS += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/pages.o
 OBJECTS += $(OBJDIR)/player.o
 
 # Rules
@@ -191,6 +193,9 @@ $(OBJDIR)/car.o: src/car.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: src/main.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/pages.o: src/pages.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/player.o: src/player.c

@@ -10,6 +10,8 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "raylib.h"
 #include "player.h"
 #include "car.h"
+#include "train.h"
+#include "collisions.h"
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
@@ -198,7 +200,7 @@ int main ()
 
 	Car car;
 
-	createCar(&car, 1000, 400, 180, 90, 200.0f, -1);
+	createCar(&car, 1000, 400, 140, 90, 200.0f, -1);
 
 	GameState state = START;
 	bool exitGame = false;
@@ -217,23 +219,16 @@ int main ()
 			case START:
 				drawStartPage();
 
-            if (isStartClicked()) {
-                state = PLAYING;
-            }
-
-            break;
-			case PLAYING:{
-
-				for(int i = 0; i < width; i++) {
-					for(int j = 0; j < height; j++) {
-						
-						if((int)map[j][i] == 1) {
-							DrawTexture(road, (i*100), (j*100), WHITE);
-							// DrawRectangle(i*100, j*100, 100, 100, GRAY);
-						} else if((int)map[j][i] == 2) {
-							DrawTexture(water, (i*100), (j*100), WHITE);
-						} else {
-							DrawTexture(grass, (i*100), (j*100), WHITE);
+		for(int i = 0; i < width; i++) {
+			for(int j = 0; j < height; j++) {
+				
+				if((int)map[j][i] == 1) {
+					DrawTexture(road, (i*100), (j*100), WHITE);
+					// DrawRectangle(i*100, j*100, 100, 100, GRAY);
+				} else if((int)map[j][i] == 2) {
+					DrawTexture(water, (i*100), (j*100), WHITE);
+				} else {
+					DrawTexture(grass, (i*100), (j*100), WHITE);
 
 						}
 
@@ -261,10 +256,12 @@ int main ()
 				drawCar(&car, carTexture);
 
 
-				// movePlayer(&player);
-				x = getX(&player)/100;
-				y = getY(&player)/100;
+		updateCar(&car, 1000);
+		drawCar(&car, carTexture);
+		DrawRectangleLinesEx(car.rectangle, 2, RED);
 
+		x = getX(&player)/100;
+		y = getY(&player)/100;
 
 				// movePlayer(&player, isTree(x, y-1), isTree(x, y+1), isTree(x-1, y), isTree(x+1, y) );
 				
@@ -292,14 +289,14 @@ int main ()
 				}
 
 
-				// // draw some text using the default font
-				DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
-				break;
+			if (isPlayerAlive(&player)){
+				checkCoins(&player);
+			}
 		}
-		case GAME_OVER:
-			drawEndPage(score);
 
-      if (isPlayAgainClicked()) {
+		// Draw player
+		DrawTexture(billy, getX(&player), getY(&player), WHITE);
+		DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
 
         createPlayer(&player);
         score = 0;
@@ -317,6 +314,9 @@ int main ()
       break;
 	}
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
+		if (!isPlayerAlive(&player)){
+			DrawText("GAME OVER!", 350, 200, 40, RED);
+		}
 		EndDrawing();
 	}
 

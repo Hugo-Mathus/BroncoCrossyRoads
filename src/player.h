@@ -20,4 +20,5 @@ void movePlayer(Player *player, bool up, bool down, bool left, bool right);
 void drawPlayer(const Player *player);
 void killPlayer(Player *player);
 bool isPlayerAlive(const Player *player);
+
 #endif

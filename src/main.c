@@ -15,7 +15,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
-
+#include "pages.h"
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
 	// 1 - road
@@ -77,6 +77,11 @@ void checkCoins(Player *p) {
     }
 }
 
+typedef enum {
+    START,
+    PLAYING,
+    GAME_OVER
+} GameState;
 
 int main ()
 {
@@ -130,7 +135,15 @@ int main ()
 	Texture lily = LoadTextureFromImage(lilyPadImage);
 	UnloadImage(lilyPadImage);
 
+	Image startImage = LoadImage("../misc_assets/start screen.png");
+	ImageResize(&startImage, 1000, 600);
+	Texture startTexture = LoadTextureFromImage(startImage);
+	UnloadImage(startImage);
 
+	Image endImage = LoadImage("../misc_assets/game over card.PNG");
+	ImageResize(&endImage, 1000, 600);
+	Texture endTexture = LoadTextureFromImage(endImage);
+	UnloadImage(endImage);
 	int height = 6;
 	int width = 10;
 
@@ -147,9 +160,10 @@ int main ()
 	createTrain(&train, 1000, 100, 400, 100, 350.0f, -1);
 	Texture trainImage = {0};
 
-
+	GameState state = START;
+	bool exitGame = false;
 	// game loop
-	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
+	while (!WindowShouldClose() && !exitGame)		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
 		// drawing
 		BeginDrawing();
@@ -157,90 +171,107 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 
+	switch(state){
+		case START:
+			drawStartPage(startTexture);
+			if(isStartClicked()){
+				state = PLAYING;
+			}
+			break;
+		case PLAYING:{
 
-		for(int i = 0; i < width; i++) {
-			for(int j = 0; j < height; j++) {
-				
-				if((int)map[j][i] == 1) {
-					DrawTexture(road, (i*100), (j*100), WHITE);
-					// DrawRectangle(i*100, j*100, 100, 100, GRAY);
-				} else if((int)map[j][i] == 2) {
-					DrawTexture(water, (i*100), (j*100), WHITE);
-				} else {
-					DrawTexture(grass, (i*100), (j*100), WHITE);
+			for(int i = 0; i < width; i++) {
+				for(int j = 0; j < height; j++) {
+					
+					if((int)map[j][i] == 1) {
+						DrawTexture(road, (i*100), (j*100), WHITE);
+						// DrawRectangle(i*100, j*100, 100, 100, GRAY);
+					} else if((int)map[j][i] == 2) {
+						DrawTexture(water, (i*100), (j*100), WHITE);
+					} else {
+						DrawTexture(grass, (i*100), (j*100), WHITE);
+
+					}
+
+				}
+			}
+
+
+			for(int i = 0; i < width; i++) {
+				for(int j = 0; j < height; j++) {
+					if(isTree(i, j)) {
+						DrawTexture(tree, (i*100), (j*100), WHITE);
+						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
+					} else if(fmod(map[j][i]*10,10) == 2) {
+						DrawTexture(coin, (i*100), (j*100), WHITE);
+						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
+					}else if(fmod(map[j][i]*10,10) == 3) {
+						DrawTexture(lily, (i*100), (j*100), WHITE);
+					}
 
 				}
 
 			}
-		}
 
+			updateCar(&car, 1000);
+			drawCar(&car, carTexture);
+			DrawRectangleLinesEx(car.rectangle, 2, RED); //hitbox
 
-		for(int i = 0; i < width; i++) {
-			for(int j = 0; j < height; j++) {
-				if(isTree(i, j)) {
-					DrawTexture(tree, (i*100), (j*100), WHITE);
-					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
-				} else if(fmod(map[j][i]*10,10) == 2) {
-					DrawTexture(coin, (i*100), (j*100), WHITE);
-					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
-				}else if(fmod(map[j][i]*10,10) == 3) {
-					DrawTexture(lily, (i*100), (j*100), WHITE);
-				}
+			updateTrain(&train, 1000);
+			drawTrain(&train, trainImage);
+			DrawRectangleLinesEx(train.rectangle, 2, RED);
 
-			}
+			
+			x = getX(&player)/100;
+			y = getY(&player)/100;
 
-		}
-
-		updateCar(&car, 1000);
-		drawCar(&car, carTexture);
-		DrawRectangleLinesEx(car.rectangle, 2, RED); //hitbox
-
-		updateTrain(&train, 1000);
-		drawTrain(&train, trainImage);
-		DrawRectangleLinesEx(train.rectangle, 2, RED);
-
-		
-		x = getX(&player)/100;
-		y = getY(&player)/100;
-
-		// Player movement
-		if (isPlayerAlive(&player)){
-			movePlayer(&player, isTree(x, y-1),
-								isTree(x, y+1),
-								isTree(x-1, y),
-								isTree(x+1, y));
-
-			// Car or train collision
-			if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
-				killPlayer(&player);
-			}
-
+			// Player movement
 			if (isPlayerAlive(&player)){
-				checkCoins(&player);
+				movePlayer(&player, isTree(x, y-1),
+									isTree(x, y+1),
+									isTree(x-1, y),
+									isTree(x+1, y));
+
+				// Car or train collision
+				if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
+					killPlayer(&player);
+				}
+
+				if (isPlayerAlive(&player)){
+					checkCoins(&player);
+				}
 			}
+
+			// Draw player
+			DrawTexture(billy, getX(&player), getY(&player), WHITE);
+			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
+
+
+			// // draw some text using the default font
+			DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
+
+			
+			// end the frame and get ready for the next one  (display frame, poll input, etc...)
+			if (!isPlayerAlive(&player)){
+				//DrawText("GAME OVER!", 350, 200, 40, RED);
+				state = GAME_OVER; //we will show the game over image instead of print a game over sign
+			}
+			break;
 		}
 
-		// Draw player
-		DrawTexture(billy, getX(&player), getY(&player), WHITE);
-		DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
-
-
-		// // draw some text using the default font
-		DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
-
-		
-		// end the frame and get ready for the next one  (display frame, poll input, etc...)
-		if (!isPlayerAlive(&player)){
-			DrawText("GAME OVER!", 350, 200, 40, RED);
-		}
-		EndDrawing();
+		case GAME_OVER:
+			drawEndPage(score, endTexture);
+			//see if yes or no clicked and decide to reoad the game or exit the game
 	}
-
+			EndDrawing();
+	}
 	// cleanup
 	// unload our texture so it can be cleaned up
 	UnloadTexture(tree);
-
+	UnloadTexture(startTexture);
+	UnloadTexture(endTexture);
 	// destroy the window and cleanup the OpenGL context
 	CloseWindow();
+	
 	return 0;
 }

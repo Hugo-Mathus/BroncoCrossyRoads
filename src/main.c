@@ -13,7 +13,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <math.h> 
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
-
+#include "pages.h"
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
 	// 1 - road
@@ -75,6 +75,11 @@ void checkCoins(Player *p) {
     }
 }
 
+typedef enum {
+    START,
+    PLAYING,
+    GAME_OVER
+} GameState;
 
 int main ()
 {
@@ -142,9 +147,10 @@ int main ()
 
 	createCar(&car, 1000, 400, 180, 90, 200.0f, -1);
 
-
+	GameState state = START;
+	bool exitGame = false;
 	// game loop
-	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
+	while (!exitGame)		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
 		// drawing
 		BeginDrawing();
@@ -152,62 +158,91 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 
+		//switch between start, playing and end
+		switch(state){
 
-		
+			case START:
+				drawStartPage();
+
+            if (isStartClicked()) {
+                state = PLAYING;
+            }
+
+            break;
+			case PLAYING:{
+
+				for(int i = 0; i < width; i++) {
+					for(int j = 0; j < height; j++) {
+						
+						if((int)map[j][i] == 1) {
+							DrawTexture(road, (i*100), (j*100), WHITE);
+							// DrawRectangle(i*100, j*100, 100, 100, GRAY);
+						} else if((int)map[j][i] == 2) {
+							DrawTexture(water, (i*100), (j*100), WHITE);
+						} else {
+							DrawTexture(grass, (i*100), (j*100), WHITE);
+
+						}
+
+					}
+				}
 
 
-		for(int i = 0; i < width; i++) {
-			for(int j = 0; j < height; j++) {
-				
-				if((int)map[j][i] == 1) {
-					DrawTexture(road, (i*100), (j*100), WHITE);
-					// DrawRectangle(i*100, j*100, 100, 100, GRAY);
-				} else if((int)map[j][i] == 2) {
-					DrawTexture(water, (i*100), (j*100), WHITE);
-				} else {
-					DrawTexture(grass, (i*100), (j*100), WHITE);
+				for(int i = 0; i < width; i++) {
+					for(int j = 0; j < height; j++) {
+						if(isTree(i, j)) {
+							DrawTexture(tree, (i*100), (j*100), WHITE);
+							// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
+						} else if(fmod(map[j][i]*10,10) == 2) {
+							DrawTexture(coin, (i*100), (j*100), WHITE);
+							// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
+						}else if(fmod(map[j][i]*10,10) == 3) {
+							DrawTexture(lily, (i*100), (j*100), WHITE);
+						}
+
+					}
 
 				}
 
-			}
+				updateCar(&car, 1000);
+				drawCar(&car, carTexture);
+
+
+				// movePlayer(&player);
+				x = getX(&player)/100;
+				y = getY(&player)/100;
+
+
+				movePlayer(&player, isTree(x, y-1), isTree(x, y+1), isTree(x-1, y), isTree(x+1, y) );
+				checkCoins(&player);
+				//Draw player
+				DrawTexture(billy, getX(&player), getY(&player), WHITE);
+
+
+				// // draw some text using the default font
+				DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
+				break;
 		}
+		case GAME_OVER:
+			drawEndPage(score);
 
+      if (isPlayAgainClicked()) {
 
-		for(int i = 0; i < width; i++) {
-			for(int j = 0; j < height; j++) {
-				if(isTree(i, j)) {
-					DrawTexture(tree, (i*100), (j*100), WHITE);
-					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
-				} else if(fmod(map[j][i]*10,10) == 2) {
-					DrawTexture(coin, (i*100), (j*100), WHITE);
-					// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
-				}else if(fmod(map[j][i]*10,10) == 3) {
-					DrawTexture(lily, (i*100), (j*100), WHITE);
-				}
+        createPlayer(&player);
+        score = 0;
 
-			}
+       // TODO: Reset map and coins
+       // TODO: Reset cow
+		   // TODO: Reset other gameplay variables
 
-		}
+        state = PLAYING;
+        }
+      else if (isExitClicked()) {
+        exitGame = true;
+      }
 
-		updateCar(&car, 1000);
-		drawCar(&car, carTexture);
-
-
-		// movePlayer(&player);
-		x = getX(&player)/100;
-		y = getY(&player)/100;
-
-
-		movePlayer(&player, isTree(x, y-1), isTree(x, y+1), isTree(x-1, y), isTree(x+1, y) );
-		checkCoins(&player);
-		//Draw player
-		DrawTexture(billy, getX(&player), getY(&player), WHITE);
-
-
-		// // draw some text using the default font
-		DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
-
-		
+      break;
+	}
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
 		EndDrawing();
 	}

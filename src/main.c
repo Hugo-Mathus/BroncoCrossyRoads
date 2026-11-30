@@ -210,12 +210,12 @@ int main ()
 	Texture lily = LoadTextureFromImage(lilyPadImage);
 	UnloadImage(lilyPadImage);
 
-	Image startImage = LoadImage("../misc_assets/startScreen.png");
+	Image startImage = LoadImage("../misc_assets/startScreen.PNG");
 	ImageResize(&startImage, 1000, 600);
 	Texture startTexture = LoadTextureFromImage(startImage);
 	UnloadImage(startImage);
 
-	Image endImage = LoadImage("../misc_assets/game over card.PNG");
+	Image endImage = LoadImage("../misc_assets/endScreen.png");
 	ImageResize(&endImage, 1000, 600);
 	Texture endTexture = LoadTextureFromImage(endImage);
 	UnloadImage(endImage);

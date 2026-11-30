@@ -18,5 +18,5 @@ void scrollTrain(Train *train, float distance);
 
 void removeOffScreenTrains(Train trains[], int *trainCount, int screenHeight);
 
-
+void spawnTrain(Train trains[], int *trainCount, int maxTrains, float y, int screenWidth);
 #endif

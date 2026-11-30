@@ -40,9 +40,7 @@ void scrollCar(Car *car, float distance)
     car->rectangle.y += distance;
 }
 
-void removeOffScreenCars(Car cars[], int *carCount,
-                         int screenHeight)
-{
+void removeOffScreenCars(Car cars[], int *carCount,int screenHeight){
     int i = 0;
 
     while (i < *carCount) {
@@ -56,4 +54,12 @@ void removeOffScreenCars(Car cars[], int *carCount,
             i++;
         }
     }
+}
+
+void spawnCar(Car cars[], int *carCount, int maxCars, float y, int screenWidth){
+    if (*carCount >= maxCars) {
+        return;
+    }
+    createCar(&cars[*carCount], screenWidth, y, 140, 90, 200.0f, -1);
+    (*carCount)++;
 }

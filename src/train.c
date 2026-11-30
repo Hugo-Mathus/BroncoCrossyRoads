@@ -39,9 +39,7 @@ void scrollTrain(Train *train, float distance)
     train->rectangle.y += distance;
 }
 
-void removeOffScreenTrains(Train trains[], int *trainCount,
-                           int screenHeight)
-{
+void removeOffScreenTrains(Train trains[], int *trainCount, int screenHeight){
     int i = 0;
 
     while (i < *trainCount) {
@@ -55,4 +53,12 @@ void removeOffScreenTrains(Train trains[], int *trainCount,
             i++;
         }
     }
+}
+
+void spawnTrain(Train trains[], int *trainCount, int maxTrains, float y, int screenWidth){
+    if (*trainCount >= maxTrains) {
+        return;
+    }
+    createTrain(&trains[*trainCount], screenWidth, y, 400, 100, 350.0f, -1);
+    (*trainCount)++;
 }

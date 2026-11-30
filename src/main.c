@@ -54,7 +54,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 	double map[6][10] = {
 		{2.3,2,2,2,2,2,2,2,2,2},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2,2.3,2,2,2,2,2},
 		{2,2,2,2,2.3,2,2,2,2,2},
 		{1,1,1,1,1,1.2,1.2,1.2,1.2,1.2},
@@ -70,6 +70,29 @@ double getID(int x, int y) {
 
 static int getSubType(double tile) {
     return (int)(llround(tile * 10.0) % 10);
+}
+
+bool isCarLane(int row)
+{
+    for (int i = 0; i < COLS; i++) {
+        if ((int)map[row][i] != 1) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool isTrainLane(int row)
+{
+    for (int i = 0; i < COLS; i++) {
+        if ((int)map[row][i] != 0 ||
+            getSubType(map[row][i]) != 4) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 bool isTree(int x, int y) {
@@ -249,32 +272,32 @@ int main ()
 				bool treeAhead = isTree(x, y - 1);
 
 				// Player movement
-				movePlayer(&player,
-						treeAhead,
-						isTree(x, y + 1),
-						isTree(x - 1, y),
-						isTree(x + 1, y));
+				movePlayer(&player, treeAhead, isTree(x, y + 1), isTree(x - 1, y), isTree(x + 1, y));
 
 				// Map scrolling
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
-
-					moveMap();
-
-					// Scroll all cars
-					for (int i = 0; i < carCount; i++) {
-						scrollCar(&cars[i], 100);
-					}
-
-					// Scroll all trains
-					for (int i = 0; i < trainCount; i++) {
-						scrollTrain(&trains[i], 100);
-					}
-
-					// Remove off-screen obstacles
-					removeOffScreenCars(cars, &carCount, GetScreenHeight());
-
-					removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
+				moveMap();
+				// Scroll existing cars
+				for (int i = 0; i < carCount; i++) {
+					scrollCar(&cars[i], 100);
 				}
+				// Scroll existing trains
+				for (int i = 0; i < trainCount; i++) {
+					scrollTrain(&trains[i], 100);
+				}
+				// Remove off-screen obstacles
+				removeOffScreenCars(cars, &carCount, GetScreenHeight());
+				removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
+				// Spawn new obstacles
+				if (isCarLane(0)) {
+					spawnCar(cars, &carCount, MAX_CARS,
+							0, GetScreenWidth());
+				}
+				if (isTrainLane(0)) {
+					spawnTrain(trains, &trainCount, MAX_TRAINS,
+							0, GetScreenWidth());
+				}
+			}
 
 				// Horizontal obstacle movement
 				for (int i = 0; i < carCount; i++) {

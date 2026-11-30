@@ -37,7 +37,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.4 - train
 
 	double fullMap[15][10] = {
-		{0,0,2,0,0,0,0,0,0,0},
+		{0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1},
 		{1,1,1,1,1,1,1,1,1,1},
 		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{1,1,1,1,1,1,1,1,1,1},
@@ -110,12 +110,34 @@ void checkCoins(Player *p) {
 
     if (fmod(map[y][x] * 10, 10) == 2) {
         map[y][x] -= 0.2;
-				score++;
+		score++;
     }
 }
 
+static int nextFullRow = 14;
+
+void resetMap(void) {
+    static const double initialMap[ROWS][COLS] = {
+		{2.3,2,2,2,2,2,2,2,2,2},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{2,2,2,2,2.3,2,2,2,2,2},
+		{1,1,1,1,1,1.2,1.2,1.2,1.2,1.2},
+		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
+	};
+
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            map[r][c] = initialMap[r][c];
+        }
+    }
+
+    nextFullRow = 14;
+}
+
+
 void moveMap(void) {
-    static int nextFullRow = 14;
+    // static int nextFullRow = 14;
 
     /* Shift rows down from bottom to top (row 5 is overwritten and discarded) */
     for (int r = ROWS - 1; r > 0; r--) {
@@ -407,11 +429,26 @@ int main ()
 		}
 		case GAME_OVER:
 			drawEndPage(score, endTexture);
-			//see if yes or no clicked and decide to reoad the game or exit the game
-			if(isYesClicked()){
-				//reset the map
+			if (isYesClicked()) {
+				resetMap();
+				score = 0;
+				createPlayer(&player);
+
+				carCount = 0;
+				trainCount = 0;
+				// nextFullRow = 14;
+				for (int row = 0; row < ROWS; row++) {
+					if (isCarLane(row)) {
+						spawnCar(cars, &carCount, MAX_CARS, row * 100, GetScreenWidth());
+					}
+					if (isTrainLane(row)) {
+						spawnTrain(trains, &trainCount, MAX_TRAINS, row * 100, GetScreenWidth());
+					}
+				}
+
+				state = PLAYING;
 			}
-			else if(isNoClicked()){
+			else if (isNoClicked()) {
 				exitGame = true;
 			}
 			break;

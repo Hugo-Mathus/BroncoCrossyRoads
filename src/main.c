@@ -16,6 +16,11 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 #include "pages.h"
+
+
+#define ROWS 6
+#define COLS 10
+
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
 	// 1 - road
@@ -27,7 +32,25 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.2 - coin
 	//0.3 - lilypad
 
-double map[6][10] = {
+	double fullMap[15][10] = {
+		{0,0,0,0,0,0,0,0,0,0},
+		{1,1,1,1,1,1,1,1,1,1},
+		{0,0,0,1,0,0,0,0,0,0},
+		{1,1,1,1,1,1,1,1,1,1},
+		{2,2,2,2,2,2.3,2,2,2,2},
+		{2,2.3,2,2,2,2.3,2.3,2,2,2},
+		{1,1,1,1,1,1,1,1,1,1},
+		{0,0,0,0,0,0,0,0,0,0},
+		{2,2,2,2.3,2,2,2,2.3,2,2},
+		{0,0,0,0,0,0,0,0,0,0},
+		{2,2,2,2.3,2,2,2,2.3,2,2},
+		{0,0,0.2,0,0,0,0,0.2,0,0},
+		{1,1,1,1,1,1,1,1,1,1},
+		{0,0,0,0,0,0,0,0,0,0},
+		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
+	};
+
+	double map[6][10] = {
 		{2,2,2,2,2,2,2,2,2,2},
 		{0,0,0,0,0,0,0,0,0,0},
 		{2,2,2,2,2.3,2,2,2,2,2},
@@ -43,29 +66,16 @@ double getID(int x, int y) {
 	return map[y][x];
 }
 
-bool isTree(int x, int y){
-	if (x >= 0 && x <= 9 && y >= 0 && y <= 5){
-		if(fmod(map[y][x]*10,10) == 1){
-			return true;
-		}
-		return false;
-	}
-
-	return true;
+static int getSubType(double tile) {
+    return (int)(llround(tile * 10.0) % 10);
 }
 
-//TODO: Is player in water
-
-bool checkForWater(Player *p) {
-    int x = getX(p) / 100;
-    int y = getY(p) / 100;
-
-	if(fmod(map[y][x]*10,10) != 3 && map[y][x] == 2){
-			return true;
-	}
-	return false;
+bool isTree(int x, int y) {
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) {
+        return true;
+    }
+    return getSubType(map[y][x]) == 1;
 }
-
 
 void checkCoins(Player *p) {
     int x = getX(p) / 100;
@@ -76,6 +86,43 @@ void checkCoins(Player *p) {
 		score++;
     }
 }
+
+void moveMap(void) {
+    static int nextFullRow = 14;
+
+    /* Shift rows down from bottom to top (row 5 is overwritten and discarded) */
+    for (int r = ROWS - 1; r > 0; r--) {
+        for (int c = 0; c < COLS; c++) {
+            map[r][c] = map[r - 1][c];
+        }
+    }
+
+    /* Copy the current row from fullMap into the top row of map */
+    for (int c = 0; c < COLS; c++) {
+        map[0][c] = fullMap[nextFullRow][c];
+    }
+
+    /* Move up to the next row for the following call */
+    if (nextFullRow > 0) {
+        nextFullRow--;
+    }
+}
+
+bool checkForWater(Player *p) {
+    int x = getX(p) / 100;
+    int y = getY(p) / 100;
+
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) {
+        return false;
+    }
+
+    int baseType = (int)map[y][x];
+    int subType = getSubType(map[y][x]);
+
+    // Water is base type 2; lilypad is sub-type 3
+    return (baseType == 2 && subType != 3);
+}
+
 
 typedef enum {
     START,
@@ -232,6 +279,14 @@ int main ()
 									isTree(x-1, y),
 									isTree(x+1, y));
 
+				bool pressedUp = IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP);
+				bool alreadyAtTargetRow = (y == 3); // use `y == 2` if three tiles up from row 5
+				bool treeAhead = isTree(x, y - 1);
+				
+				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
+					moveMap();
+				}
+
 				// Car or train collision
 				if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
 					killPlayer(&player);
@@ -242,12 +297,16 @@ int main ()
 				}
 			}
 
+			
+
+
+
 			// Draw player
 			DrawTexture(billy, getX(&player), getY(&player), WHITE);
 			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
 
 
-			// // draw some text using the default font
+			// draw some text using the default font
 			DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
 
 			

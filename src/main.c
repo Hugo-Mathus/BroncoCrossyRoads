@@ -227,100 +227,108 @@ int main ()
 			break;
 		case PLAYING:{
 
-			for(int i = 0; i < width; i++) {
-				for(int j = 0; j < height; j++) {
-					
-					if((int)map[j][i] == 1) {
-						DrawTexture(road, (i*100), (j*100), WHITE);
-						// DrawRectangle(i*100, j*100, 100, 100, GRAY);
-					} else if((int)map[j][i] == 2) {
-						DrawTexture(water, (i*100), (j*100), WHITE);
-					} else {
-						DrawTexture(grass, (i*100), (j*100), WHITE);
 
-					}
+			// ========== UPDATE LOGIC ==========
 
-				}
-			}
+			x = getX(&player) / 100;
+			y = getY(&player) / 100;
 
-
-			for(int i = 0; i < width; i++) {
-				for(int j = 0; j < height; j++) {
-					if(isTree(i, j)) {
-						DrawTexture(tree, (i*100), (j*100), WHITE);
-						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
-					} else if(fmod(map[j][i]*10,10) == 2) {
-						DrawTexture(coin, (i*100), (j*100), WHITE);
-						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
-					}else if(fmod(map[j][i]*10,10) == 3) {
-						DrawTexture(lily, (i*100), (j*100), WHITE);
-					}
-
-				}
-
-			}
-
-			updateCar(&car, 1000);
-			drawCar(&car, carTexture);
-			DrawRectangleLinesEx(car.rectangle, 2, RED); //hitbox
-
-			updateTrain(&train, 1000);
-			drawTrain(&train, trainImage);
-			DrawRectangleLinesEx(train.rectangle, 2, RED);
-
-			
-			x = getX(&player)/100;
-			y = getY(&player)/100;
-
-			// Player movement
-			if (isPlayerAlive(&player)){
-				movePlayer(&player, isTree(x, y-1),
-									isTree(x, y+1),
-									isTree(x-1, y),
-									isTree(x+1, y));
+			if (isPlayerAlive(&player)) {
 
 				bool pressedUp = IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP);
-				bool alreadyAtTargetRow = (y == 3); // use `y == 2` if three tiles up from row 5
+				bool alreadyAtTargetRow = (y == 3);
 				bool treeAhead = isTree(x, y - 1);
-				
+
+				// Player movement
+				movePlayer(&player,
+						treeAhead,
+						isTree(x, y + 1),
+						isTree(x - 1, y),
+						isTree(x + 1, y));
+
+				// Map scrolling
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
 
 					moveMap();
 					scrollCar(&car, 100);
-    				scrollTrain(&train, 100);
+					scrollTrain(&train, 100);
 				}
 
-				// Car or train collision
-				if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
+				// Horizontal obstacle movement
+				updateCar(&car, 1000);
+				updateTrain(&train, 1000);
+
+				// Collision detection
+				if (playerHitsCar(&player, &car) ||
+					playerHitsTrain(&player, &train) ||
+					checkForWater(&player)) {
+
 					killPlayer(&player);
 				}
 
-				if(checkForWater(&player)) {
-					killPlayer(&player);
-					state = GAME_OVER;
+				// Coin collection
+				if (isPlayerAlive(&player)) {
+					checkCoins(&player);
 				}
-				
-				checkCoins(&player);
-
 			}
+
+			// ========== DRAWING LOGIC ==========
+
+			// Draw terrain
+			for (int i = 0; i < width; i++) {
+				for (int j = 0; j < height; j++) {
+
+					if ((int)map[j][i] == 1) {
+						DrawTexture(road, i * 100, j * 100, WHITE);
+					}
+					else if ((int)map[j][i] == 2) {
+						DrawTexture(water, i * 100, j * 100, WHITE);
+					}
+					else {
+						DrawTexture(grass, i * 100, j * 100, WHITE);
+					}
+				}
+			}
+
+			// Draw trees, coins and lily pads
+			for (int i = 0; i < width; i++) {
+				for (int j = 0; j < height; j++) {
+
+					if (isTree(i, j)) {
+						DrawTexture(tree, i * 100, j * 100, WHITE);
+					}
+					else if (getSubType(map[j][i]) == 2) {
+						DrawTexture(coin, i * 100, j * 100, WHITE);
+					}
+					else if (getSubType(map[j][i]) == 3) {
+						DrawTexture(lily, i * 100, j * 100, WHITE);
+					}
+				}
+			}
+
+			// Draw train
+			drawTrain(&train, trainImage);
+			DrawRectangleLinesEx(train.rectangle, 2, RED);
+
+			// Draw car
+			drawCar(&car, carTexture);
+			DrawRectangleLinesEx(car.rectangle, 2, RED);
 
 			// Draw player
 			DrawTexture(billy, getX(&player), getY(&player), WHITE);
-			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
+			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
 
+			// Draw score
+			DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
 
-			// draw some text using the default font
-			DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
-
-			
-			// end the frame and get ready for the next one  (display frame, poll input, etc...)
-			if (!isPlayerAlive(&player)){
+			// Game over
+			if (!isPlayerAlive(&player)) {
 				setHiScore(score);
-				state = GAME_OVER; //we will show the game over image instead of print a game over sign
+				state = GAME_OVER;
 			}
+
 			break;
 		}
-
 		case GAME_OVER:
 			drawEndPage(score, endTexture);
 			//see if yes or no clicked and decide to reoad the game or exit the game

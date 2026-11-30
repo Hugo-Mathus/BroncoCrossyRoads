@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 # BroncoCrossyRoads
 A 2D Crossy Road-style game written in C with raylib
 =======
-# Raylib-Quickstart
-A simple cross platform template for setting up a project with the bleeding edge raylib code.
-Works with C or C++.
 
 # Basic Setup
 Download this repository to get started.

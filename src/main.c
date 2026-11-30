@@ -259,13 +259,21 @@ int main ()
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
 
 					moveMap();
+
+					// Scroll all cars
 					for (int i = 0; i < carCount; i++) {
 						scrollCar(&cars[i], 100);
 					}
 
+					// Scroll all trains
 					for (int i = 0; i < trainCount; i++) {
 						scrollTrain(&trains[i], 100);
 					}
+
+					// Remove off-screen obstacles
+					removeOffScreenCars(cars, &carCount, GetScreenHeight());
+
+					removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
 				}
 
 				// Horizontal obstacle movement
@@ -340,6 +348,8 @@ int main ()
 
 			// Draw score
 			DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
+			DrawText(TextFormat("Cars: %d", carCount),0, 25, 20, WHITE);
+			DrawText(TextFormat("Trains: %d", trainCount),0, 50, 20, WHITE);
 
 			// Game over
 			if (!isPlayerAlive(&player)) {

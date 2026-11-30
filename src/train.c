@@ -38,3 +38,21 @@ void scrollTrain(Train *train, float distance)
 {
     train->rectangle.y += distance;
 }
+
+void removeOffScreenTrains(Train trains[], int *trainCount,
+                           int screenHeight)
+{
+    int i = 0;
+
+    while (i < *trainCount) {
+
+        if (trains[i].rectangle.y >= screenHeight) {
+
+            trains[i] = trains[*trainCount - 1];
+            (*trainCount)--;
+
+        } else {
+            i++;
+        }
+    }
+}

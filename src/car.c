@@ -39,3 +39,21 @@ void scrollCar(Car *car, float distance)
 {
     car->rectangle.y += distance;
 }
+
+void removeOffScreenCars(Car cars[], int *carCount,
+                         int screenHeight)
+{
+    int i = 0;
+
+    while (i < *carCount) {
+
+        if (cars[i].rectangle.y >= screenHeight) {
+
+            cars[i] = cars[*carCount - 1];
+            (*carCount)--;
+
+        } else {
+            i++;
+        }
+    }
+}

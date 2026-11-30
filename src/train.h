@@ -16,5 +16,7 @@ void updateTrain(Train *train, int screenWidth);
 void drawTrain(Train *train, Texture trainImage);
 void scrollTrain(Train *train, float distance);
 
+void removeOffScreenTrains(Train trains[], int *trainCount, int screenHeight);
+
 
 #endif

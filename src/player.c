@@ -14,6 +14,17 @@ void createPlayer(Player *player){
   player->x = PLAYER_SIZE* 4;
   player->y = MAP_H - PLAYER_SIZE;
   player->alive = true;
+  player -> score = 0;
+}
+static int hiScore = 0;
+void setHiScore(int score){
+  if(score > hiScore){
+    hiScore = score;
+  }
+}
+
+int getHiScore(){
+  return hiScore;
 }
 
 int getX(const Player *player) {
@@ -137,5 +148,6 @@ bool isPlayerAlive(const Player *player)
 {
     return player->alive;
 }
+
 
 //gcc src/main.c src/player.c -o game -I"$(brew --prefix raylib)/include" -L"$(brew --prefix raylib)/lib" -lraylib

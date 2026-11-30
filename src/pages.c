@@ -1,41 +1,13 @@
 #include "pages.h"
 #include "raylib.h"
-
+#include "player.h"
 #define MAP_W GetScreenWidth()
 #define MAP_H GetScreenHeight()
 
 #define BILLY_FACE (Color){106, 69, 46, 255}
 #define BILLY_HAIR (Color){214, 202, 170, 255}
+#define SCORE_COLOR (Color){217, 187, 55, 255}
 
-// Helper function to center text horizontally
-static void drawCenteredText(const char *text, int y,
-                             int fontSize, Color color) {
-
-    int x = (MAP_W - MeasureText(text, fontSize)) / 2;
-
-    DrawText(text, x, y, fontSize, color);
-}
-
-
-// Helper function to draw a button
-static void drawButton(Rectangle button, const char *text,
-                       Color buttonColor, Color textColor) {
-
-    // Change color when mouse hovers over the button
-    if (CheckCollisionPointRec(GetMousePosition(), button)) {
-        buttonColor = ColorBrightness(buttonColor, 0.2f);
-    }
-
-    DrawRectangleRounded(button, 0.15f, 8, buttonColor);
-
-    // Center the text inside the button
-    int textX = button.x +
-               (button.width - MeasureText(text, 25)) / 2;
-
-    int textY = button.y + (button.height - 25) / 2;
-
-    DrawText(text, textX, textY, 25, textColor);
-}
 
 
 // Helper function to check button clicks
@@ -44,51 +16,58 @@ static bool isButtonClicked(Rectangle button) {
     return CheckCollisionPointRec(GetMousePosition(), button)
            && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
+static Rectangle getHolderArea(int x, int y, int w, int h) {
+    Rectangle area;
+    
+    area.x = x;
+    area.y = y;
+    area.width = w;
+    area.height = h;
+    return area;
+}
 
 
 // Create the start button
 static Rectangle getStartButton() {
-    Rectangle button;
-
-    button.x = MAP_W / 2.0f + 100;
-    button.y = MAP_H - 60;
-    button.width = 150;
-    button.height = 50;
-
-    return button;
+    const int X = 385;
+    const int Y = 450;
+    const int W = 200;
+    const int H = 85;
+    return getHolderArea(X, Y, W, H);
+}
+//score holders
+static Rectangle getScoreArea(int X, int Y, int W, int H) {
+    return getHolderArea(X, Y, W, H);
 }
 
 
-// Create the play again button
-//static Rectangle getPlayAgainButton() {
-  //  Rectangle button;
-
-    //button.x = MAP_W / 2.0f - 245;
-    //button.y = MAP_H / 2.0f + 120;
-    //button.width = 235;
-    //button.height = 58;
-
-    //return button;
-//}
-
 
 // Create the exit button
-//static Rectangle getExitButton() {
-  //  Rectangle button;
+static Rectangle getNoButton() {
+    const int X = 640;
+    const int Y = 440;
+    const int W = 100;
+    const int H = 55;
+    return getHolderArea(X, Y, W, H);
+}
+static Rectangle getYesButton() {
+    const int X = 495;
+    const int Y = 440;
+    const int W = 100;
+    const int H = 55;
+    return getHolderArea(X, Y, W, H);
+}
 
-    //button.x = MAP_W / 2.0f + 10;
-    //button.y = MAP_H / 2.0f + 120;
-    //button.width = 235;
-    //button.height = 58;
-
-    //return button;
-//}
 
 
 // Draw the start page
 void drawStartPage(Texture startTexture) {
     DrawTexture(startTexture, 0, 0, WHITE);
-    drawButton(getStartButton(), "START", BILLY_FACE, BILLY_HAIR);
+    Rectangle button = getStartButton();
+    //make a hover effect
+    if (CheckCollisionPointRec(GetMousePosition(), button)) {
+        DrawRectangleRec(button, (Color){255, 255, 255, 40});
+    }
 
 }
 
@@ -96,21 +75,44 @@ void drawStartPage(Texture startTexture) {
 // Draw the end page
 void drawEndPage(int score, Texture endTexture) {
     DrawTexture(endTexture, 0, 0, WHITE);
-    int textPx = MAP_W / 2.0f + 50;
-    int textPy = MAP_H / 2.0f;
-    DrawText(TextFormat("%d", score), textPx, textPy + 70, 40, WHITE);
-    // Draw the buttons
-    // drawButton(getPlayAgainButton(), "PLAY AGAIN",
-    //          PLAY_COLOR, BLACK);
+    const int urX = 445;
+    const int urY = 380;
+    const int hiX = 445;
+    const int hiY = 306;
 
-    //drawButton(getExitButton(), "EXIT",
-    //           EXIT_COLOR, TEXT_COLOR);
+    const int W = 160;
+    const int H = 40;
+    Rectangle areaUr = getScoreArea(urX, urY, W, H); //get the score holder for ur_score
+    Rectangle areaHi = getScoreArea(hiX, hiY, W, H); //get the score holder for hi_score
+    Rectangle yes = getYesButton();
+    Rectangle no = getNoButton();
+    if (CheckCollisionPointRec(GetMousePosition(), yes)) {
+        DrawRectangleRec(yes, (Color){255, 255, 255, 40});
+    }
+    if (CheckCollisionPointRec(GetMousePosition(), no)) {
+        DrawRectangleRec(no, (Color){255, 255, 255, 40});
+    }
+    int fontSize = 38;
+    const char *ur_score = TextFormat("%d", score);
+    const char *hi_score = TextFormat("%d", getHiScore());
+    int urtextX = areaUr.x + (areaUr.width - MeasureText(ur_score, fontSize))/2;
+    int urtextY = areaUr.y + (areaUr.height - fontSize)/2;
+    int hitextX = areaHi.x + (areaHi.width - MeasureText(hi_score, fontSize))/2;
+    int hitextY = areaHi.y + (areaHi.height - fontSize)/2;
+    DrawText(ur_score, urtextX, urtextY, fontSize, SCORE_COLOR);
+    DrawText(hi_score, hitextX, hitextY, fontSize, SCORE_COLOR);
 }
 
 
 // Check if the start button is clicked
 bool isStartClicked() {
     return isButtonClicked(getStartButton());
+}
+bool isNoClicked() {
+    return isButtonClicked(getNoButton());
+}
+bool isYesClicked() {
+    return isButtonClicked(getYesButton());
 }
 
 

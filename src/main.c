@@ -83,7 +83,7 @@ void checkCoins(Player *p) {
 
     if (fmod(map[y][x] * 10, 10) == 2) {
         map[y][x] -= 0.2;
-		score++;
+				score++;
     }
 }
 
@@ -182,7 +182,7 @@ int main ()
 	Texture lily = LoadTextureFromImage(lilyPadImage);
 	UnloadImage(lilyPadImage);
 
-	Image startImage = LoadImage("../misc_assets/start screen.png");
+	Image startImage = LoadImage("../misc_assets/startScreen.png");
 	ImageResize(&startImage, 1000, 600);
 	Texture startTexture = LoadTextureFromImage(startImage);
 	UnloadImage(startImage);
@@ -297,10 +297,6 @@ int main ()
 				}
 			}
 
-			
-
-
-
 			// Draw player
 			DrawTexture(billy, getX(&player), getY(&player), WHITE);
 			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
@@ -312,7 +308,7 @@ int main ()
 			
 			// end the frame and get ready for the next one  (display frame, poll input, etc...)
 			if (!isPlayerAlive(&player)){
-				//DrawText("GAME OVER!", 350, 200, 40, RED);
+				setHiScore(score);
 				state = GAME_OVER; //we will show the game over image instead of print a game over sign
 			}
 			break;
@@ -321,6 +317,13 @@ int main ()
 		case GAME_OVER:
 			drawEndPage(score, endTexture);
 			//see if yes or no clicked and decide to reoad the game or exit the game
+			if(isYesClicked()){
+				//reset the map
+			}
+			else if(isNoClicked()){
+				exitGame = true;
+			}
+			break;
 	}
 			EndDrawing();
 	}

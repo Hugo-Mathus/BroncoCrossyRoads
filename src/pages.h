@@ -5,8 +5,8 @@
 
 void drawEndPage(int score, Texture EndTexture);
 bool isStartClicked();
-bool isPlayAgainClicked();
-bool isExitClicked();
+bool isYesClicked();
+bool isNoClicked();
 void drawStartPage(Texture startTexture);
 
 #endif

@@ -33,7 +33,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.3 - lilypad
 
 	double fullMap[15][10] = {
-		{0,0,1,0,0,0,0,0,0,0},
+		{0,0,2,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
 		{0,0,0,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
@@ -284,7 +284,10 @@ int main ()
 				bool treeAhead = isTree(x, y - 1);
 				
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
+
 					moveMap();
+					scrollCar(&car, 100);
+    				scrollTrain(&train, 100);
 				}
 
 				// Car or train collision

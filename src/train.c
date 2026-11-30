@@ -33,3 +33,8 @@ void drawTrain(Train *train, Texture trainImage)
 
     DrawRectangleRec(train->rectangle, BROWN);
 }
+
+void scrollTrain(Train *train, float distance)
+{
+    train->rectangle.y += distance;
+}

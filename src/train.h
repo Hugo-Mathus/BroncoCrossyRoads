@@ -14,5 +14,7 @@ void createTrain(Train *train, float x, float y, float width, float height, floa
 
 void updateTrain(Train *train, int screenWidth);
 void drawTrain(Train *train, Texture trainImage);
+void scrollTrain(Train *train, float distance);
+
 
 #endif

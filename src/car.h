@@ -15,4 +15,5 @@ void updateCar(Car *car, int screenWidth);
 
 void drawCar(Car *car, Texture carTexture);
 
+void scrollCar(Car *car, float distance);
 #endif

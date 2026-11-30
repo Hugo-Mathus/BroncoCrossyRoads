@@ -34,3 +34,8 @@ void drawCar(Car *car, Texture carImage)
     DrawTexture(carImage, car->rectangle.x, car->rectangle.y, WHITE);
     // DrawRectangleRec(car->rectangle, WHITE);
 }
+
+void scrollCar(Car *car, float distance)
+{
+    car->rectangle.y += distance;
+}

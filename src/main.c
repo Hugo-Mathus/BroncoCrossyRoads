@@ -16,6 +16,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 #include "pages.h"
+#include <stdio.h>
 
 
 #define ROWS 6
@@ -33,22 +34,23 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.1 - tree
 	//0.2 - coin
 	//0.3 - lilypad
+	//0.4 - train
 
 	double fullMap[15][10] = {
 		{0,0,2,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{1,1,1,1,1,1,1,1,1,1},
 		{2,2,2,2,2,2.3,2,2,2,2},
 		{2,2.3,2,2,2,2.3,2.3,2,2,2},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2.3,2,2,2,2.3,2,2},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2.3,2,2,2,2.3,2,2},
 		{0,0,0.2,0,0,0,0,0.2,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{0,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
 	};
 
@@ -231,11 +233,16 @@ int main ()
 	int carCount = 0;
 	int trainCount = 0;
 
-	createCar(&cars[carCount], 1000, 400, 140, 90, 200.0f, -1);
-	carCount++;
-
-	createTrain(&trains[trainCount], 1000, 100, 400, 100, 350.0f, -1);
-	trainCount++;
+	for (int row = 0; row < ROWS; row++) {
+		if (isCarLane(row)) {
+			spawnCar(cars, &carCount, MAX_CARS,
+					row * 100, GetScreenWidth());
+		}
+		if (isTrainLane(row)) {
+			spawnTrain(trains, &trainCount, MAX_TRAINS,
+					row * 100, GetScreenWidth());
+		}
+	}
 
 	Texture trainImage = {0};
 
@@ -276,28 +283,34 @@ int main ()
 
 				// Map scrolling
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
-				moveMap();
-				// Scroll existing cars
-				for (int i = 0; i < carCount; i++) {
-					scrollCar(&cars[i], 100);
+
+					moveMap();
+
+					// Scroll existing cars
+					for (int i = 0; i < carCount; i++) {
+						scrollCar(&cars[i], 100);
+					}
+
+					// Scroll existing trains
+					for (int i = 0; i < trainCount; i++) {
+						scrollTrain(&trains[i], 100);
+					}
+
+					// Remove off-screen obstacles
+					removeOffScreenCars(cars, &carCount, GetScreenHeight());
+					removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
+
+					// Spawn new obstacles
+					if (isCarLane(0)) {
+						spawnCar(cars, &carCount, MAX_CARS,
+								0, GetScreenWidth());
+					}
+
+					if (isTrainLane(0)) {
+						spawnTrain(trains, &trainCount, MAX_TRAINS,
+								0, GetScreenWidth());
+					}
 				}
-				// Scroll existing trains
-				for (int i = 0; i < trainCount; i++) {
-					scrollTrain(&trains[i], 100);
-				}
-				// Remove off-screen obstacles
-				removeOffScreenCars(cars, &carCount, GetScreenHeight());
-				removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
-				// Spawn new obstacles
-				if (isCarLane(0)) {
-					spawnCar(cars, &carCount, MAX_CARS,
-							0, GetScreenWidth());
-				}
-				if (isTrainLane(0)) {
-					spawnTrain(trains, &trainCount, MAX_TRAINS,
-							0, GetScreenWidth());
-				}
-			}
 
 				// Horizontal obstacle movement
 				for (int i = 0; i < carCount; i++) {
@@ -395,13 +408,20 @@ int main ()
 	}
 			EndDrawing();
 	}
-	// cleanup
-	// unload our texture so it can be cleaned up
+	// Cleanup textures
 	UnloadTexture(tree);
+	UnloadTexture(billy);
+	UnloadTexture(coin);
+	UnloadTexture(road);
+	UnloadTexture(grass);
+	UnloadTexture(water);
+	UnloadTexture(carTexture);
+	UnloadTexture(lily);
 	UnloadTexture(startTexture);
 	UnloadTexture(endTexture);
-	// destroy the window and cleanup the OpenGL context
+
+	// Close the window
 	CloseWindow();
-	
+
 	return 0;
 }

@@ -169,10 +169,9 @@ int main ()
 	SearchAndSetResourceDir("resources");
 
 	// Load a texture from the resources directory
-	Image treeImage = LoadImage("Anim_AppleTree.png");
-	ImageResize(&treeImage, 100, 100);
-	Texture tree = LoadTextureFromImage(treeImage);
-	UnloadImage(treeImage);
+	Animation treeAnimation;
+	loadAnimation(&treeAnimation, "../assets/SpriteSheets/AT_SpriteSheet.png", 1280, 1280, 5, 4.0f);
+	SetTextureFilter(treeAnimation.texture, TEXTURE_FILTER_POINT);
 
 	Animation billyAnimation;
 	loadAnimation(&billyAnimation,"../assets/SpriteSheets/Billy_SpriteSheet.png",1280,1280,8,8.0f);
@@ -324,6 +323,7 @@ int main ()
 				updateAnimation(&sheepAnimation);
 				updateAnimation(&carAnimation);
 				updateAnimation(&billyAnimation);
+				updateAnimation(&treeAnimation);
 
 				// Collision detection
 				if (playerHitsAnyCar(&player, cars, carCount) || playerHitsAnyTrain(&player, trains, trainCount) ||checkForWater(&player)) {
@@ -355,11 +355,13 @@ int main ()
 			}
 
 			// Draw trees, coins and lily pads
+			Rectangle treeSource = getAnimationSource(&treeAnimation);
+
 			for (int i = 0; i < width; i++) {
 				for (int j = 0; j < height; j++) {
-
 					if (isTree(i, j)) {
-						DrawTexture(tree, i * 100, j * 100, WHITE);
+						Rectangle destination = {i * 100, j * 100, 100,100};
+						DrawTexturePro(treeAnimation.texture, treeSource, destination, (Vector2){0, 0}, 0.0f, WHITE);
 					}
 					else if (getSubType(map[j][i]) == 2) {
 						DrawTexture(coin, i * 100, j * 100, WHITE);
@@ -374,21 +376,21 @@ int main ()
 			Rectangle sheepSource = getAnimationSource(&sheepAnimation);
 			for (int i = 0; i < trainCount; i++) {
 				drawTrain(&trains[i], sheepAnimation.texture, sheepSource);
-				DrawRectangleLinesEx(trains[i].rectangle, 2, RED);
+				// DrawRectangleLinesEx(trains[i].rectangle, 2, RED); This are the hitboxes
 			}
 
 			// Draw all animated cars
 			Rectangle carSource = getAnimationSource(&carAnimation);
 			for (int i = 0; i < carCount; i++) {
 				drawCar(&cars[i],carAnimation.texture,carSource);
-				DrawRectangleLinesEx(cars[i].rectangle, 2, RED);
+				//DrawRectangleLinesEx(cars[i].rectangle, 2, RED); This are the hitboxes
 			}
 
 			// Draw animated player
 			Rectangle billySource = getAnimationSource(&billyAnimation);
 			Rectangle billyDestination = {getX(&player),getY(&player),100,100};
 			DrawTexturePro(billyAnimation.texture,billySource,billyDestination,(Vector2){0, 0},0.0f,WHITE);
-			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
+			//DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); This are the hitboxes
 
 			// Draw score
 			DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
@@ -417,7 +419,6 @@ int main ()
 			EndDrawing();
 	}
 	// Cleanup textures
-	UnloadTexture(tree);
 	UnloadTexture(coin);
 	UnloadTexture(road);
 	UnloadTexture(grass);
@@ -425,10 +426,11 @@ int main ()
 	UnloadTexture(lily);
 	UnloadTexture(startTexture);
 	UnloadTexture(endTexture);
-	// Update all animations
-	updateAnimation(&billyAnimation);
-	updateAnimation(&carAnimation);
-	updateAnimation(&sheepAnimation);
+	// Unload all animations
+	unloadAnimation(&billyAnimation);
+	unloadAnimation(&carAnimation);
+	unloadAnimation(&sheepAnimation);
+	unloadAnimation(&treeAnimation);
 
 	// Close the window
 	CloseWindow();

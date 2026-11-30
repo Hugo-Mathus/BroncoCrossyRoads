@@ -33,9 +33,9 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.3 - lilypad
 
 	double fullMap[15][10] = {
-		{0,0,0,0,0,0,0,0,0,0},
+		{0,0,1,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,1,0,0,0,0,0,0},
+		{0,0,0,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
 		{2,2,2,2,2,2.3,2,2,2,2},
 		{2,2.3,2,2,2,2.3,2.3,2,2,2},
@@ -47,11 +47,11 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 		{0,0,0.2,0,0,0,0,0.2,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
 		{0,0,0,0,0,0,0,0,0,0},
-		{0.1,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
+		{0,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
 	};
 
 	double map[6][10] = {
-		{2,2,2,2,2,2,2,2,2,2},
+		{2.3,2,2,2,2,2,2,2,2,2},
 		{0,0,0,0,0,0,0,0,0,0},
 		{2,2,2,2,2.3,2,2,2,2,2},
 		{2,2,2,2,2.3,2,2,2,2,2},
@@ -292,9 +292,13 @@ int main ()
 					killPlayer(&player);
 				}
 
-				if (isPlayerAlive(&player)){
-					checkCoins(&player);
+				if(checkForWater(&player)) {
+					killPlayer(&player);
+					state = GAME_OVER;
 				}
+				
+				checkCoins(&player);
+
 			}
 
 			

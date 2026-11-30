@@ -27,11 +27,29 @@ void updateTrain(Train *train, int screenWidth)
     }
 }
 
-void drawTrain(Train *train, Texture trainImage)
-{
-    (void)trainImage; //here emilio has to 
+void drawTrain(Train *train, Texture trainImage, Rectangle source){
+    float groupSize = train->rectangle.height;
 
-    DrawRectangleRec(train->rectangle, BROWN);
+    int groupCount = (int)(train->rectangle.width / groupSize);
+
+    for (int i = 0; i < groupCount; i++) {
+
+        Rectangle destination = {
+            train->rectangle.x + i * groupSize,
+            train->rectangle.y,
+            groupSize,
+            groupSize
+        };
+
+        DrawTexturePro(
+            trainImage,
+            source,
+            destination,
+            (Vector2){0, 0},
+            0.0f,
+            WHITE
+        );
+    }
 }
 
 void scrollTrain(Train *train, float distance)

@@ -29,10 +29,10 @@ void updateCar(Car *car, int screenWidth)
         car->rectangle.x = screenWidth;
     }
 }
-void drawCar(Car *car, Texture carImage)
+void drawCar(Car *car, Texture carTexture,Rectangle source)
 {
-    DrawTexture(carImage, car->rectangle.x, car->rectangle.y, WHITE);
-    // DrawRectangleRec(car->rectangle, WHITE);
+    Rectangle destination = {car->rectangle.x,car->rectangle.y,180,90};
+    DrawTexturePro(carTexture,source,destination,(Vector2){0, 0},0.0f,WHITE);
 }
 
 void scrollCar(Car *car, float distance)

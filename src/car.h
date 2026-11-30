@@ -13,7 +13,7 @@ void createCar(Car *car, float x, float y, float width, float height, float spee
 
 void updateCar(Car *car, int screenWidth);
 
-void drawCar(Car *car, Texture carTexture);
+void drawCar(Car *car, Texture carTexture,Rectangle source);
 
 void scrollCar(Car *car, float distance);
 

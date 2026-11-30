@@ -16,7 +16,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 #include "pages.h"
-#include <stdio.h>
+#include "animation.h"
 
 
 #define ROWS 6
@@ -174,10 +174,9 @@ int main ()
 	Texture tree = LoadTextureFromImage(treeImage);
 	UnloadImage(treeImage);
 
-	Image billyImage = LoadImage("Billy_PC.png");
-	ImageResize(&billyImage, 100, 100);
-	Texture billy = LoadTextureFromImage(billyImage);
-	UnloadImage(billyImage);
+	Animation billyAnimation;
+	loadAnimation(&billyAnimation,"../assets/SpriteSheets/Billy_SpriteSheet.png",1280,1280,8,8.0f);
+	SetTextureFilter(billyAnimation.texture, TEXTURE_FILTER_POINT);
 
 	Image coinImage = LoadImage("bc_coin.PNG");
 	ImageResize(&coinImage, 100, 100);
@@ -199,10 +198,13 @@ int main ()
 	Texture water = LoadTextureFromImage(waterImage);
 	UnloadImage(waterImage);
 
-	Image carImage = LoadImage("Cow.PNG");
-	ImageResize(&carImage, 180, 90);
-	Texture carTexture = LoadTextureFromImage(carImage);
-	UnloadImage(carImage);
+	Animation carAnimation;
+	loadAnimation(&carAnimation,"../assets/SpriteSheets/Cow_SpriteSheet.png",2560,1680,7,8.0f);
+	SetTextureFilter(carAnimation.texture, TEXTURE_FILTER_POINT);
+
+	Animation sheepAnimation;
+	loadAnimation(&sheepAnimation,"../assets/SpriteSheets/ShTrain1_SpriteSheet.png",1280,1280,5,8.0f);
+	SetTextureFilter(sheepAnimation.texture, TEXTURE_FILTER_POINT);
 
 	Image lilyPadImage = LoadImage("Lilypad.PNG");
 	ImageResize(&lilyPadImage, 100, 100);
@@ -244,7 +246,6 @@ int main ()
 		}
 	}
 
-	Texture trainImage = {0};
 
 	GameState state = START;
 	bool exitGame = false;
@@ -320,6 +321,9 @@ int main ()
 				for (int i = 0; i < trainCount; i++) {
 					updateTrain(&trains[i], 1000);
 				}
+				updateAnimation(&sheepAnimation);
+				updateAnimation(&carAnimation);
+				updateAnimation(&billyAnimation);
 
 				// Collision detection
 				if (playerHitsAnyCar(&player, cars, carCount) || playerHitsAnyTrain(&player, trains, trainCount) ||checkForWater(&player)) {
@@ -367,19 +371,23 @@ int main ()
 			}
 
 			// Draw all trains
+			Rectangle sheepSource = getAnimationSource(&sheepAnimation);
 			for (int i = 0; i < trainCount; i++) {
-				drawTrain(&trains[i], trainImage);
+				drawTrain(&trains[i], sheepAnimation.texture, sheepSource);
 				DrawRectangleLinesEx(trains[i].rectangle, 2, RED);
 			}
 
-			// Draw all cars
+			// Draw all animated cars
+			Rectangle carSource = getAnimationSource(&carAnimation);
 			for (int i = 0; i < carCount; i++) {
-				drawCar(&cars[i], carTexture);
+				drawCar(&cars[i],carAnimation.texture,carSource);
 				DrawRectangleLinesEx(cars[i].rectangle, 2, RED);
 			}
 
-			// Draw player
-			DrawTexture(billy, getX(&player), getY(&player), WHITE);
+			// Draw animated player
+			Rectangle billySource = getAnimationSource(&billyAnimation);
+			Rectangle billyDestination = {getX(&player),getY(&player),100,100};
+			DrawTexturePro(billyAnimation.texture,billySource,billyDestination,(Vector2){0, 0},0.0f,WHITE);
 			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED);
 
 			// Draw score
@@ -410,15 +418,17 @@ int main ()
 	}
 	// Cleanup textures
 	UnloadTexture(tree);
-	UnloadTexture(billy);
 	UnloadTexture(coin);
 	UnloadTexture(road);
 	UnloadTexture(grass);
 	UnloadTexture(water);
-	UnloadTexture(carTexture);
 	UnloadTexture(lily);
 	UnloadTexture(startTexture);
 	UnloadTexture(endTexture);
+	// Update all animations
+	updateAnimation(&billyAnimation);
+	updateAnimation(&carAnimation);
+	updateAnimation(&sheepAnimation);
 
 	// Close the window
 	CloseWindow();

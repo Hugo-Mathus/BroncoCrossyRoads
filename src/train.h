@@ -13,7 +13,7 @@ typedef struct
 void createTrain(Train *train, float x, float y, float width, float height, float speed, int direction);
 
 void updateTrain(Train *train, int screenWidth);
-void drawTrain(Train *train, Texture trainImage);
+void drawTrain(Train *train, Texture trainImage, Rectangle source);
 void scrollTrain(Train *train, float distance);
 
 void removeOffScreenTrains(Train trains[], int *trainCount, int screenHeight);

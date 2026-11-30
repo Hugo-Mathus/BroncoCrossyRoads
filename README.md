@@ -1,8 +1,8 @@
 # BroncoCrossyRoads
 A 2D Crossy Road-style game written in C with raylib
 =======
-Created a Crossy Road like game implements aspects and themes of Cal Poly Pomona.Guide Billy the Bronco across a map. Avoid cows, sheep, and the water. Collect coins on the way to get the highest score.
-
+Created a Crossy Road like game implementing aspects and themes of Cal Poly Pomona.
+Guide Billy the Bronco across a map. Avoid cows, sheep, and the water. Collect coins on the way to get the highest score.
 
 # Basic Setup
 Download this repository to get started.

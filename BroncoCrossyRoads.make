@@ -119,11 +119,19 @@ GENERATED :=
 OBJECTS :=
 
 GENERATED += $(OBJDIR)/car.o
+GENERATED += $(OBJDIR)/collision_test.o
+GENERATED += $(OBJDIR)/collisions.o
 GENERATED += $(OBJDIR)/main.o
+GENERATED += $(OBJDIR)/pages.o
 GENERATED += $(OBJDIR)/player.o
+GENERATED += $(OBJDIR)/train.o
 OBJECTS += $(OBJDIR)/car.o
+OBJECTS += $(OBJDIR)/collision_test.o
+OBJECTS += $(OBJDIR)/collisions.o
 OBJECTS += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/pages.o
 OBJECTS += $(OBJDIR)/player.o
+OBJECTS += $(OBJDIR)/train.o
 
 # Rules
 # #############################################
@@ -190,10 +198,22 @@ endif
 $(OBJDIR)/car.o: src/car.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/collision_test.o: src/collision_test.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/collisions.o: src/collisions.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: src/main.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/pages.o: src/pages.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/player.o: src/player.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/train.o: src/train.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 

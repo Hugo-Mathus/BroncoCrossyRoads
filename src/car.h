@@ -13,6 +13,11 @@ void createCar(Car *car, float x, float y, float width, float height, float spee
 
 void updateCar(Car *car, int screenWidth);
 
-void drawCar(Car *car, Texture carTexture);
+void drawCar(Car *car, Texture carTexture,Rectangle source);
 
+void scrollCar(Car *car, float distance);
+
+void removeOffScreenCars(Car cars[], int *carCount, int screenHeight);
+
+void spawnCar(Car cars[], int *carCount, int maxCars, float y, int screenWidth);
 #endif

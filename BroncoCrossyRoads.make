@@ -118,12 +118,14 @@ endif
 GENERATED :=
 OBJECTS :=
 
+GENERATED += $(OBJDIR)/animation.o
 GENERATED += $(OBJDIR)/car.o
 GENERATED += $(OBJDIR)/collisions.o
 GENERATED += $(OBJDIR)/main.o
 GENERATED += $(OBJDIR)/pages.o
 GENERATED += $(OBJDIR)/player.o
 GENERATED += $(OBJDIR)/train.o
+OBJECTS += $(OBJDIR)/animation.o
 OBJECTS += $(OBJDIR)/car.o
 OBJECTS += $(OBJDIR)/collisions.o
 OBJECTS += $(OBJDIR)/main.o
@@ -193,6 +195,9 @@ endif
 # File Rules
 # #############################################
 
+$(OBJDIR)/animation.o: src/animation.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/car.o: src/car.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"

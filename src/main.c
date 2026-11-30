@@ -16,10 +16,13 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <stdbool.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 #include "pages.h"
+#include "animation.h"
 
 
 #define ROWS 6
 #define COLS 10
+#define MAX_CARS 10
+#define MAX_TRAINS 10
 
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
@@ -31,28 +34,29 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 	//0.1 - tree
 	//0.2 - coin
 	//0.3 - lilypad
+	//0.4 - train
 
 	double fullMap[15][10] = {
-		{0,0,1,0,0,0,0,0,0,0},
+		{0,0,2,0,0,0,0,0,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{1,1,1,1,1,1,1,1,1,1},
 		{2,2,2,2,2,2.3,2,2,2,2},
 		{2,2.3,2,2,2,2.3,2.3,2,2,2},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2.3,2,2,2,2.3,2,2},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2.3,2,2,2,2.3,2,2},
 		{0,0,0.2,0,0,0,0,0.2,0,0},
 		{1,1,1,1,1,1,1,1,1,1},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{0,0.1,0.1,0.1,0,0.1,0.1,0.1,0.1,0.1}
 	};
 
 	double map[6][10] = {
 		{2.3,2,2,2,2,2,2,2,2,2},
-		{0,0,0,0,0,0,0,0,0,0},
+		{0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4},
 		{2,2,2,2,2.3,2,2,2,2,2},
 		{2,2,2,2,2.3,2,2,2,2,2},
 		{1,1,1,1,1,1.2,1.2,1.2,1.2,1.2},
@@ -68,6 +72,29 @@ double getID(int x, int y) {
 
 static int getSubType(double tile) {
     return (int)(llround(tile * 10.0) % 10);
+}
+
+bool isCarLane(int row)
+{
+    for (int i = 0; i < COLS; i++) {
+        if ((int)map[row][i] != 1) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool isTrainLane(int row)
+{
+    for (int i = 0; i < COLS; i++) {
+        if ((int)map[row][i] != 0 ||
+            getSubType(map[row][i]) != 4) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 bool isTree(int x, int y) {
@@ -142,15 +169,13 @@ int main ()
 	SearchAndSetResourceDir("resources");
 
 	// Load a texture from the resources directory
-	Image treeImage = LoadImage("Anim_AppleTree.png");
-	ImageResize(&treeImage, 100, 100);
-	Texture tree = LoadTextureFromImage(treeImage);
-	UnloadImage(treeImage);
+	Animation treeAnimation;
+	loadAnimation(&treeAnimation, "../assets/SpriteSheets/AT_SpriteSheet.png", 1280, 1280, 5, 4.0f);
+	SetTextureFilter(treeAnimation.texture, TEXTURE_FILTER_POINT);
 
-	Image billyImage = LoadImage("Billy_PC.png");
-	ImageResize(&billyImage, 100, 100);
-	Texture billy = LoadTextureFromImage(billyImage);
-	UnloadImage(billyImage);
+	Animation billyAnimation;
+	loadAnimation(&billyAnimation,"../assets/SpriteSheets/Billy_SpriteSheet.png",1280,1280,8,8.0f);
+	SetTextureFilter(billyAnimation.texture, TEXTURE_FILTER_POINT);
 
 	Image coinImage = LoadImage("bc_coin.PNG");
 	ImageResize(&coinImage, 100, 100);
@@ -172,10 +197,13 @@ int main ()
 	Texture water = LoadTextureFromImage(waterImage);
 	UnloadImage(waterImage);
 
-	Image carImage = LoadImage("Cow.PNG");
-	ImageResize(&carImage, 180, 90);
-	Texture carTexture = LoadTextureFromImage(carImage);
-	UnloadImage(carImage);
+	Animation carAnimation;
+	loadAnimation(&carAnimation,"../assets/SpriteSheets/Cow_SpriteSheet.png",2560,1680,7,8.0f);
+	SetTextureFilter(carAnimation.texture, TEXTURE_FILTER_POINT);
+
+	Animation sheepAnimation;
+	loadAnimation(&sheepAnimation,"../assets/SpriteSheets/ShTrain1_SpriteSheet.png",1280,1280,5,8.0f);
+	SetTextureFilter(sheepAnimation.texture, TEXTURE_FILTER_POINT);
 
 	Image lilyPadImage = LoadImage("Lilypad.PNG");
 	ImageResize(&lilyPadImage, 100, 100);
@@ -200,12 +228,23 @@ int main ()
 	int x = 0;
 	int y = 0;
 
-	Car car;
-	createCar(&car, 1000, 400, 140, 90, 200.0f, -1);
+	Car cars[MAX_CARS];
+	Train trains[MAX_TRAINS];
 
-	Train train;
-	createTrain(&train, 1000, 100, 400, 100, 350.0f, -1);
-	Texture trainImage = {0};
+	int carCount = 0;
+	int trainCount = 0;
+
+	for (int row = 0; row < ROWS; row++) {
+		if (isCarLane(row)) {
+			spawnCar(cars, &carCount, MAX_CARS,
+					row * 100, GetScreenWidth());
+		}
+		if (isTrainLane(row)) {
+			spawnTrain(trains, &trainCount, MAX_TRAINS,
+					row * 100, GetScreenWidth());
+		}
+	}
+
 
 	GameState state = START;
 	bool exitGame = false;
@@ -227,97 +266,145 @@ int main ()
 			break;
 		case PLAYING:{
 
-			for(int i = 0; i < width; i++) {
-				for(int j = 0; j < height; j++) {
-					
-					if((int)map[j][i] == 1) {
-						DrawTexture(road, (i*100), (j*100), WHITE);
-						// DrawRectangle(i*100, j*100, 100, 100, GRAY);
-					} else if((int)map[j][i] == 2) {
-						DrawTexture(water, (i*100), (j*100), WHITE);
-					} else {
-						DrawTexture(grass, (i*100), (j*100), WHITE);
 
-					}
+			// ========== UPDATE LOGIC ==========
 
-				}
-			}
+			x = getX(&player) / 100;
+			y = getY(&player) / 100;
 
-
-			for(int i = 0; i < width; i++) {
-				for(int j = 0; j < height; j++) {
-					if(isTree(i, j)) {
-						DrawTexture(tree, (i*100), (j*100), WHITE);
-						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, DARKGREEN);
-					} else if(fmod(map[j][i]*10,10) == 2) {
-						DrawTexture(coin, (i*100), (j*100), WHITE);
-						// DrawRectangle((i*100) + 25, (j*100) + 25, 50, 50, YELLOW);
-					}else if(fmod(map[j][i]*10,10) == 3) {
-						DrawTexture(lily, (i*100), (j*100), WHITE);
-					}
-
-				}
-
-			}
-
-			updateCar(&car, 1000);
-			drawCar(&car, carTexture);
-			DrawRectangleLinesEx(car.rectangle, 2, RED); //hitbox
-
-			updateTrain(&train, 1000);
-			drawTrain(&train, trainImage);
-			DrawRectangleLinesEx(train.rectangle, 2, RED);
-
-			
-			x = getX(&player)/100;
-			y = getY(&player)/100;
-
-			// Player movement
-			if (isPlayerAlive(&player)){
-				movePlayer(&player, isTree(x, y-1),
-									isTree(x, y+1),
-									isTree(x-1, y),
-									isTree(x+1, y));
+			if (isPlayerAlive(&player)) {
 
 				bool pressedUp = IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP);
-				bool alreadyAtTargetRow = (y == 3); // use `y == 2` if three tiles up from row 5
+				bool alreadyAtTargetRow = (y == 3);
 				bool treeAhead = isTree(x, y - 1);
-				
+
+				// Player movement
+				movePlayer(&player, treeAhead, isTree(x, y + 1), isTree(x - 1, y), isTree(x + 1, y));
+
+				// Map scrolling
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
+
 					moveMap();
+
+					// Scroll existing cars
+					for (int i = 0; i < carCount; i++) {
+						scrollCar(&cars[i], 100);
+					}
+
+					// Scroll existing trains
+					for (int i = 0; i < trainCount; i++) {
+						scrollTrain(&trains[i], 100);
+					}
+
+					// Remove off-screen obstacles
+					removeOffScreenCars(cars, &carCount, GetScreenHeight());
+					removeOffScreenTrains(trains, &trainCount, GetScreenHeight());
+
+					// Spawn new obstacles
+					if (isCarLane(0)) {
+						spawnCar(cars, &carCount, MAX_CARS,
+								0, GetScreenWidth());
+					}
+
+					if (isTrainLane(0)) {
+						spawnTrain(trains, &trainCount, MAX_TRAINS,
+								0, GetScreenWidth());
+					}
 				}
 
-				// Car or train collision
-				if (playerHitsCar(&player, &car) || playerHitsTrain(&player, &train)){
+				// Horizontal obstacle movement
+				for (int i = 0; i < carCount; i++) {
+					updateCar(&cars[i], 1000);
+				}
+
+				for (int i = 0; i < trainCount; i++) {
+					updateTrain(&trains[i], 1000);
+				}
+				updateAnimation(&sheepAnimation);
+				updateAnimation(&carAnimation);
+				updateAnimation(&billyAnimation);
+				updateAnimation(&treeAnimation);
+
+				// Collision detection
+				if (playerHitsAnyCar(&player, cars, carCount) || playerHitsAnyTrain(&player, trains, trainCount) ||checkForWater(&player)) {
 					killPlayer(&player);
 				}
 
-				if(checkForWater(&player)) {
-					killPlayer(&player);
-					state = GAME_OVER;
+				// Coin collection
+				if (isPlayerAlive(&player)) {
+					checkCoins(&player);
 				}
-				
-				checkCoins(&player);
-
 			}
 
-			// Draw player
-			DrawTexture(billy, getX(&player), getY(&player), WHITE);
-			DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); //hitbox
+			// ========== DRAWING LOGIC ==========
 
+			// Draw terrain
+			for (int i = 0; i < width; i++) {
+				for (int j = 0; j < height; j++) {
 
-			// draw some text using the default font
-			DrawText(TextFormat("Score: %d", score), 0,0,20,WHITE);
+					if ((int)map[j][i] == 1) {
+						DrawTexture(road, i * 100, j * 100, WHITE);
+					}
+					else if ((int)map[j][i] == 2) {
+						DrawTexture(water, i * 100, j * 100, WHITE);
+					}
+					else {
+						DrawTexture(grass, i * 100, j * 100, WHITE);
+					}
+				}
+			}
 
-			
-			// end the frame and get ready for the next one  (display frame, poll input, etc...)
-			if (!isPlayerAlive(&player)){
+			// Draw trees, coins and lily pads
+			Rectangle treeSource = getAnimationSource(&treeAnimation);
+
+			for (int i = 0; i < width; i++) {
+				for (int j = 0; j < height; j++) {
+					if (isTree(i, j)) {
+						Rectangle destination = {i * 100, j * 100, 100,100};
+						DrawTexturePro(treeAnimation.texture, treeSource, destination, (Vector2){0, 0}, 0.0f, WHITE);
+					}
+					else if (getSubType(map[j][i]) == 2) {
+						DrawTexture(coin, i * 100, j * 100, WHITE);
+					}
+					else if (getSubType(map[j][i]) == 3) {
+						DrawTexture(lily, i * 100, j * 100, WHITE);
+					}
+				}
+			}
+
+			// Draw all trains
+			Rectangle sheepSource = getAnimationSource(&sheepAnimation);
+			for (int i = 0; i < trainCount; i++) {
+				drawTrain(&trains[i], sheepAnimation.texture, sheepSource);
+				// DrawRectangleLinesEx(trains[i].rectangle, 2, RED); This are the hitboxes
+			}
+
+			// Draw all animated cars
+			Rectangle carSource = getAnimationSource(&carAnimation);
+			for (int i = 0; i < carCount; i++) {
+				drawCar(&cars[i],carAnimation.texture,carSource);
+				//DrawRectangleLinesEx(cars[i].rectangle, 2, RED); This are the hitboxes
+			}
+
+			// Draw animated player
+			Rectangle billySource = getAnimationSource(&billyAnimation);
+			Rectangle billyDestination = {getX(&player),getY(&player),100,100};
+			DrawTexturePro(billyAnimation.texture,billySource,billyDestination,(Vector2){0, 0},0.0f,WHITE);
+			//DrawRectangleLinesEx(getPlayerRectangle(&player), 2, RED); This are the hitboxes
+
+			// Draw score
+			DrawText(TextFormat("Score: %d", score), 0, 0, 20, WHITE);
+			DrawText(TextFormat("Cars: %d", carCount),0, 25, 20, WHITE);
+			DrawText(TextFormat("Trains: %d", trainCount),0, 50, 20, WHITE);
+
+			// Game over
+			if (!isPlayerAlive(&player)) {
 				setHiScore(score);
-				state = GAME_OVER; //we will show the game over image instead of print a game over sign
+				state = GAME_OVER;
 			}
+
 			break;
 		}
-
 		case GAME_OVER:
 			drawEndPage(score, endTexture);
 			//see if yes or no clicked and decide to reoad the game or exit the game
@@ -331,13 +418,22 @@ int main ()
 	}
 			EndDrawing();
 	}
-	// cleanup
-	// unload our texture so it can be cleaned up
-	UnloadTexture(tree);
+	// Cleanup textures
+	UnloadTexture(coin);
+	UnloadTexture(road);
+	UnloadTexture(grass);
+	UnloadTexture(water);
+	UnloadTexture(lily);
 	UnloadTexture(startTexture);
 	UnloadTexture(endTexture);
-	// destroy the window and cleanup the OpenGL context
+	// Unload all animations
+	unloadAnimation(&billyAnimation);
+	unloadAnimation(&carAnimation);
+	unloadAnimation(&sheepAnimation);
+	unloadAnimation(&treeAnimation);
+
+	// Close the window
 	CloseWindow();
-	
+
 	return 0;
 }

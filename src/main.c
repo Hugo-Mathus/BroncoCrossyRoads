@@ -20,6 +20,8 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 #define ROWS 6
 #define COLS 10
+#define MAX_CARS 10
+#define MAX_TRAINS 10
 
 	// 0 - grass
 //{0,0,0,0,0,0,0,0,0,0},
@@ -200,11 +202,18 @@ int main ()
 	int x = 0;
 	int y = 0;
 
-	Car car;
-	createCar(&car, 1000, 400, 140, 90, 200.0f, -1);
+	Car cars[MAX_CARS];
+	Train trains[MAX_TRAINS];
 
-	Train train;
-	createTrain(&train, 1000, 100, 400, 100, 350.0f, -1);
+	int carCount = 0;
+	int trainCount = 0;
+
+	createCar(&cars[carCount], 1000, 400, 140, 90, 200.0f, -1);
+	carCount++;
+
+	createTrain(&trains[trainCount], 1000, 100, 400, 100, 350.0f, -1);
+	trainCount++;
+
 	Texture trainImage = {0};
 
 	GameState state = START;
@@ -250,19 +259,26 @@ int main ()
 				if (pressedUp && alreadyAtTargetRow && !treeAhead) {
 
 					moveMap();
-					scrollCar(&car, 100);
-					scrollTrain(&train, 100);
+					for (int i = 0; i < carCount; i++) {
+						scrollCar(&cars[i], 100);
+					}
+
+					for (int i = 0; i < trainCount; i++) {
+						scrollTrain(&trains[i], 100);
+					}
 				}
 
 				// Horizontal obstacle movement
-				updateCar(&car, 1000);
-				updateTrain(&train, 1000);
+				for (int i = 0; i < carCount; i++) {
+					updateCar(&cars[i], 1000);
+				}
+
+				for (int i = 0; i < trainCount; i++) {
+					updateTrain(&trains[i], 1000);
+				}
 
 				// Collision detection
-				if (playerHitsCar(&player, &car) ||
-					playerHitsTrain(&player, &train) ||
-					checkForWater(&player)) {
-
+				if (playerHitsAnyCar(&player, cars, carCount) || playerHitsAnyTrain(&player, trains, trainCount) ||checkForWater(&player)) {
 					killPlayer(&player);
 				}
 
@@ -306,13 +322,17 @@ int main ()
 				}
 			}
 
-			// Draw train
-			drawTrain(&train, trainImage);
-			DrawRectangleLinesEx(train.rectangle, 2, RED);
+			// Draw all trains
+			for (int i = 0; i < trainCount; i++) {
+				drawTrain(&trains[i], trainImage);
+				DrawRectangleLinesEx(trains[i].rectangle, 2, RED);
+			}
 
-			// Draw car
-			drawCar(&car, carTexture);
-			DrawRectangleLinesEx(car.rectangle, 2, RED);
+			// Draw all cars
+			for (int i = 0; i < carCount; i++) {
+				drawCar(&cars[i], carTexture);
+				DrawRectangleLinesEx(cars[i].rectangle, 2, RED);
+			}
 
 			// Draw player
 			DrawTexture(billy, getX(&player), getY(&player), WHITE);
